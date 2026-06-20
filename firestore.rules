@@ -1,0 +1,62 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Reusable function to check if the current user is an admin
+    function isAdmin() {
+      return request.auth != null && 
+             get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    // ==========================
+    // PRODUCTS COLLECTION
+    // ==========================
+    match /products/{productId} {
+      // Users can read products
+      allow read: if true;
+      
+      // Only admin can create or delete products
+      allow create, delete: if isAdmin();
+      
+      // Admin can fully update products. 
+      // Regular logged-in users are restricted to ONLY updating 'stock' and 'updatedAt' fields (required for checkout)
+      allow update: if isAdmin() || (
+        request.auth != null && 
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['stock', 'updatedAt']) &&
+        request.resource.data.stock <= resource.data.stock // Ensure stock only goes down, not up
+      );
+    }
+
+    // ==========================
+    // ORDERS COLLECTION
+    // ==========================
+    match /orders/{orderId} {
+      // Logged-in users can create orders
+      allow create: if request.auth != null;
+      
+      // Users can read ONLY their own orders. Admin can read all orders.
+      allow read: if isAdmin() || (request.auth != null && resource.data.userId == request.auth.uid);
+      
+      // Admin can update all orders (e.g., status changes)
+      allow update: if isAdmin();
+      
+      // No one should delete orders
+      allow delete: if false;
+    }
+
+    // ==========================
+    // USERS COLLECTION
+    // ==========================
+    match /users/{userId} {
+      // Users can read and update their own profile
+      allow read, update: if request.auth != null && request.auth.uid == userId;
+      
+      // Users can create their own profile upon registration
+      allow create: if request.auth != null && request.auth.uid == userId;
+      
+      // Admin can read all users
+      allow read: if isAdmin();
+    }
+  }
+}

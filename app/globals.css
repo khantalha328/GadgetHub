@@ -1,0 +1,129 @@
+@import "tailwindcss";
+
+/* ─────────────────────────────────────────────────────────────────────
+   Tailwind v4: configure dark mode via .dark class on <html>
+   ───────────────────────────────────────────────────────────────────── */
+@variant dark (&:is(.dark *));
+
+/* ── CSS Design Tokens ───────────────────────────────────────────── */
+:root {
+  /* Surfaces */
+  --bg-base:       #ffffff;
+  --bg-surface:    #f8fafc;
+  --bg-elevated:   #f1f5f9;
+
+  /* Text */
+  --text-primary:  #0f172a;
+  --text-secondary:#475569;
+  --text-muted:    #94a3b8;
+
+  /* Borders */
+  --border-base:   #e2e8f0;
+  --border-muted:  #f1f5f9;
+
+  /* Brand */
+  --brand:         #2563eb;
+  --brand-hover:   #1d4ed8;
+}
+
+.dark {
+  --bg-base:       #0f172a;
+  --bg-surface:    #1e293b;
+  --bg-elevated:   #273549;
+
+  --text-primary:  #f1f5f9;
+  --text-secondary:#94a3b8;
+  --text-muted:    #64748b;
+
+  --border-base:   #334155;
+  --border-muted:  #1e293b;
+}
+
+/* ── Base Styles ─────────────────────────────────────────────────── */
+html {
+  scroll-behavior: smooth;
+  color-scheme: light;
+}
+
+html.dark {
+  color-scheme: dark;
+}
+
+body {
+  background-color: var(--bg-base);
+  color: var(--text-primary);
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* ── Dark-aware semantic helpers ─────────────────────────────────── */
+/* These .gh-* classes can be used where Tailwind dark: classes are cumbersome */
+.gh-surface {
+  background-color: var(--bg-surface);
+}
+.gh-border {
+  border-color: var(--border-base);
+}
+.gh-text-primary {
+  color: var(--text-primary);
+}
+.gh-text-secondary {
+  color: var(--text-secondary);
+}
+
+/* ── Input dark mode (global, avoids per-field repetition) ───────── */
+.dark input:not([type="checkbox"]):not([type="radio"]),
+.dark textarea,
+.dark select {
+  background-color: #1e293b;
+  color: #f1f5f9;
+  border-color: #334155;
+}
+
+.dark input:not([type="checkbox"]):not([type="radio"])::placeholder,
+.dark textarea::placeholder {
+  color: #64748b;
+}
+
+.dark input:not([type="checkbox"]):not([type="radio"]):focus,
+.dark textarea:focus,
+.dark select:focus {
+  background-color: #273549;
+  border-color: #3b82f6;
+}
+
+/* ── Scrollbar hiding ────────────────────────────────────────────── */
+.scrollbar-none::-webkit-scrollbar { display: none; }
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* ── Animations ──────────────────────────────────────────────────── */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes shimmer {
+  0%   { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.animate-fade-in  { animation: fadeIn  0.25s ease-out forwards; }
+.animate-slide-up { animation: slideUp 0.35s ease-out forwards; }
+
+/* ── Theme toggle smooth transition ─────────────────────────────── */
+*,
+*::before,
+*::after {
+  transition-property: background-color, border-color, color;
+  transition-duration: 0.2s;
+  transition-timing-function: ease;
+}
+/* Exclude elements where transition would cause problems */
+button, a, input, select, textarea {
+  transition-property: background-color, border-color, color, box-shadow, opacity, transform;
+}
